@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-10",
+  "dataset": {
+    "train_texts": 80,
+    "test_texts": 32,
+    "test_topics_per_category": 4,
+    "seed": 42
+  },
+  "labels": [
+    "technical",
+    "finance",
+    "legal",
+    "hr"
+  ],
+  "models": {
+    "tfidf": {
+      "accuracy": 0.75,
+      "precision_macro": 0.7916666666666666,
+      "recall_macro": 0.75,
+      "f1_macro": 0.747349709114415,
+      "confusion_matrix": [
+        [
+          5,
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          6,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          5
+        ]
+      ],
+      "train_seconds": 0.13479569999617524,
+      "params": {
+        "analyzer": "char_wb",
+        "ngram_min": 3,
+        "ngram_max": 5,
+        "alpha": 0.1
+      },
+      "mlflow_run_id": "1cc0a7c20eb149bba5dec4a61b4fa906"
+    },
+    "lora": {
+      "accuracy": 0.9375,
+      "precision_macro": 0.9409722222222222,
+      "recall_macro": 0.9375,
+      "f1_macro": 0.9373774509803922,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          7
+        ]
+      ],
+      "train_seconds": 22.99070070000016,
+      "params": {
+        "model": "intfloat/multilingual-e5-small",
+        "r": 8,
+        "alpha": 16,
+        "dropout": 0.1,
+        "learning_rate": 0.001,
+        "batch_size": 8,
+        "epochs": 12,
+        "max_tokens": 96,
+        "steps": 120,
+        "device": "cpu"
+      },
+      "trainable_parameters": 148996,
+      "total_parameters": 117804296,
+      "epoch_losses": [
+        1.3886325120925904,
+        1.3750881671905517,
+        1.346983790397644,
+        1.266727352142334,
+        1.1466721534729003,
+        0.9818961143493652,
+        0.8016499519348145,
+        0.6707319736480712,
+        0.5506323873996735,
+        0.4729184925556183,
+        0.4312064051628113,
+        0.39774514436721803
+      ],
+      "mlflow_run_id": "e16679a8493b464d8b4650b48095fb02"
+    }
+  }
+}

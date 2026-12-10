@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local configuration. config.example.env is the safe template.
+.env
+.env.*
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# Generated data and model weights; see the README for the commands that recreate them
+data/
+models/
+mlruns/
+*.joblib
+*.safetensors
+*.db
+
+# Local AI assistant and editor metadata
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.playwright-mcp/
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db

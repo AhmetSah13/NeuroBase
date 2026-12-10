@@ -1,0 +1,12 @@
+# Only what the images need, so that secrets, models and data can never be copied by accident.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!src
+!migrations
+!frontend
+!.streamlit/config.toml
+!results
+**/__pycache__

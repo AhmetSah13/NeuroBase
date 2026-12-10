@@ -1,0 +1,165 @@
+# The whole application: docker compose up -d --build --wait
+# Every port is bound to loopback because there is no authentication.
+name: neurobase
+
+x-backend: &backend
+  image: neurobase-backend:local
+  build:
+    context: .
+    target: backend
+  init: true
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    NEUROBASE_DATABASE_URL: postgresql+asyncpg://neurobase:${NEUROBASE_DB_PASSWORD:-neurobase}@postgres:5432/neurobase
+    NEUROBASE_REDIS_URL: redis://redis:6379/0
+    NEUROBASE_OLLAMA_URL: ${NEUROBASE_DOCKER_OLLAMA_URL:-http://ollama:11434}
+    NEUROBASE_ALLOWED_HOSTS: '["127.0.0.1", "localhost", "api"]'
+    NEUROBASE_MCP_URL: http://127.0.0.1:8010/mcp
+    NEUROBASE_ELASTICSEARCH_URL: http://elasticsearch:9200
+    NEUROBASE_QDRANT_URL: http://qdrant:6333
+    NEUROBASE_LANGFUSE_URL: http://host.docker.internal:3010
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ${NEUROBASE_HF_CACHE:-hf-cache}:/cache/huggingface
+    - ./models:/app/models:ro
+
+services:
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    restart: on-failure
+    mem_limit: 3g
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8010:8010"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8010/health')"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10m  # the first start downloads the embedding model
+      start_interval: 3s
+
+  worker:
+    <<: *backend
+    # One document at a time: embedding already uses every CPU core.
+    command: ["celery", "-A", "neurobase.worker", "worker", "--concurrency", "1", "--loglevel", "INFO"]
+    restart: on-failure
+    mem_limit: 3g
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A neurobase.worker inspect ping -d celery@$$HOSTNAME"]
+      interval: 2m
+      timeout: 30s
+      start_period: 1m
+      start_interval: 5s
+
+  frontend:
+    image: neurobase-frontend:local
+    build:
+      context: .
+      target: frontend
+    init: true
+    restart: on-failure
+    mem_limit: 1g
+    environment:
+      NEUROBASE_API_URL: http://api:8010
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8510:8510"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:56379:6379"
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: neurobase
+      # Local-only default; the port is bound to loopback.
+      POSTGRES_PASSWORD: ${NEUROBASE_DB_PASSWORD:-neurobase}
+      POSTGRES_DB: neurobase
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neurobase"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Needs an NVIDIA GPU. The README explains how to use Ollama on the host instead.
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # Optional retrieval experiments. They hold a disposable copy of the index, so no volumes.
+  elasticsearch:
+    image: elasticsearch:9.5.7
+    profiles: ["elasticsearch"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"  # the port is bound to loopback
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    mem_limit: 1536m
+    ports:
+      - "127.0.0.1:9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:9200/_cluster/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    profiles: ["qdrant"]
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:6333:6333"
+
+volumes:
+  pgdata:
+  ollama:
+  redis:
+  hf-cache:

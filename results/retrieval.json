@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-10",
+  "note": "Phase 3 benchmark, copied from docs/PROJECT_STATUS.md and not repeated. 24 synthetic passages, 20 questions.",
+  "strategies": [
+    {"name": "Vector (pgvector)", "recall_at_1": 0.75, "recall_at_3": 0.85, "recall_at_5": 0.90, "median_ms": 18},
+    {"name": "Hybrid (RRF)", "recall_at_1": 0.65, "recall_at_3": 0.85, "recall_at_5": 0.90, "median_ms": 24},
+    {"name": "Hybrid with reranking", "recall_at_1": 0.90, "recall_at_3": 0.95, "recall_at_5": 0.95, "median_ms": 154},
+    {"name": "Elasticsearch (keyword only)", "recall_at_1": 0.45, "recall_at_3": 0.65, "recall_at_5": 0.70, "median_ms": 36},
+    {"name": "Qdrant (same vectors)", "recall_at_1": 0.75, "recall_at_3": 0.85, "recall_at_5": 0.90, "median_ms": 24}
+  ]
+}

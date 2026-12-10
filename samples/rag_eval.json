@@ -1,0 +1,9 @@
+[
+  {"question": "Beş yılını dolduran çalışanların yıllık izni kaç gündür?", "file": "calisan_el_kitabi.pdf", "reference": "Beş yılını dolduran çalışanların yıllık izni 24 iş günüdür."},
+  {"question": "Ev ofisi kurulumu için ne kadar destek veriliyor?", "file": "calisan_el_kitabi.pdf", "reference": "Şirket, ev ofisi kurulumu için bir defaya mahsus 12.500 TL destek verir."},
+  {"question": "Geciken kitaplar için günlük ücret ne kadar?", "file": "kampus_kutuphanesi.md", "reference": "Geciken her kitap için günlük 4 TL ücret alınır."},
+  {"question": "How long does the Aurora X200 battery last?", "file": "aurora_x200_guide.docx", "reference": "The battery lasts 14 months when readings are sent every 30 minutes."},
+  {"question": "What caused the Birchwood cooling incident?", "file": "incident_report.txt", "reference": "The root cause was a failed coolant pump relay in row C."},
+  {"question": "How many books can undergraduate students borrow at once?", "file": "kampus_kutuphanesi.md", "reference": "Undergraduate students can borrow at most 6 books at the same time."},
+  {"question": "How much does the Aurora X200 cost?", "file": null, "reference": null}
+]

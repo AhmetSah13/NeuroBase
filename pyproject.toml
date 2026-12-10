@@ -1,0 +1,85 @@
+[project]
+name = "neurobase"
+version = "0.1.0"
+description = "Local-first document intelligence: ingestion, vector retrieval and cited answers"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic",
+    "asyncpg",
+    "celery[redis]",
+    "fastapi",
+    "httpx",
+    "joblib>=1.6.0",
+    "langchain-core>=1.9.3",
+    "langchain-ollama>=1.2.0",
+    "langfuse>=5.3.0",
+    "langgraph>=1.3.1",
+    "mcp>=2.3.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pgvector",
+    "pillow>=13.0.0",
+    "pydantic-settings",
+    "pypdf",
+    "pypdfium2>=5.15.2",
+    "python-docx",
+    "python-multipart",
+    "scikit-learn>=1.10.0",
+    "sentence-transformers",
+    "sqlalchemy[asyncio]",
+    "torch",
+    "transformers>=5.27.0",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+cloud = [
+    "langchain-google-genai>=4.6.0",
+    "langchain-openai>=1.8.8",
+]
+
+[dependency-groups]
+dev = ["pytest", "reportlab", "ruff"]
+# Kept apart so that the frontend image has no machine-learning packages and the API no Streamlit.
+frontend = ["httpx", "pandas>=3.1.2", "plotly>=7.2.0", "streamlit"]
+ml = [
+    "mlflow>=3.18.1",
+    "peft>=0.22.0",
+    "ragas>=0.4.4",
+]
+
+[tool.uv]
+default-groups = ["dev", "frontend"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/neurobase"]
+
+# CPU wheels keep the install small and leave all GPU memory to Ollama.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+# FastAPI declares dependencies through call defaults.
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# A sequential command-line script has no event loop to keep responsive.
+"scripts/*" = ["ASYNC110", "ASYNC240", "E402"]

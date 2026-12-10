@@ -1,0 +1,117 @@
+# Optional local tracing. Start it only when needed:
+#   docker compose -f docker-compose.langfuse.yml up -d --wait
+#   docker compose -f docker-compose.langfuse.yml down        # add -v to delete the traces
+#
+# Trimmed from the official Langfuse file. The credentials are local placeholders: only the web
+# port is published, and only on loopback. Do not expose this deployment.
+name: neurobase-langfuse
+
+x-langfuse: &langfuse
+  depends_on: &depends
+    postgres: { condition: service_healthy }
+    clickhouse: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    minio: { condition: service_started }
+
+x-environment: &environment
+  NEXTAUTH_URL: http://localhost:3010
+  NEXTAUTH_SECRET: local-only-secret
+  DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+  SALT: local-only-salt
+  ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  TELEMETRY_ENABLED: "false"
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: clickhouse
+  CLICKHOUSE_PASSWORD: clickhouse
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: local-only-redis
+
+services:
+  worker:
+    <<: *langfuse
+    image: docker.langfuse.com/langfuse/langfuse-worker:4
+    mem_limit: 1g
+    environment: *environment
+
+  web:
+    <<: *langfuse
+    image: docker.langfuse.com/langfuse/langfuse:4
+    mem_limit: 1536m
+    ports:
+      - "127.0.0.1:3010:3000"
+    environment:
+      <<: *environment
+      # Creates the project and its keys on first start. The README shows them.
+      LANGFUSE_INIT_ORG_ID: neurobase
+      LANGFUSE_INIT_PROJECT_ID: neurobase
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-neurobase-local
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-neurobase-local
+      LANGFUSE_INIT_USER_EMAIL: local@example.com
+      LANGFUSE_INIT_USER_PASSWORD: neurobase-local
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.3.62.3
+    user: "101:101"
+    mem_limit: 2g
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: cgr.dev/chainguard/minio
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" /data'
+    mem_limit: 512m
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: miniosecret
+    volumes:
+      - minio:/data
+
+  redis:
+    image: redis:7-alpine
+    command: --requirepass local-only-redis --maxmemory-policy noeviction
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:17.12-alpine
+    mem_limit: 512m
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  clickhouse:
+  minio:
+  postgres:

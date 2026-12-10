@@ -1,0 +1,218 @@
+{
+  "date": "2026-12-10",
+  "model": "qwen3:4b",
+  "judge": "qwen3:4b",
+  "top_k": 3,
+  "judge_calls": 38,
+  "scoring_seconds": 59,
+  "summary": {
+    "faithfulness": {
+      "mean": 1.0,
+      "scored": 6,
+      "unavailable": 1
+    },
+    "answer_relevancy": {
+      "mean": 0.526,
+      "scored": 6,
+      "unavailable": 1
+    },
+    "context_precision": {
+      "mean": 1.0,
+      "scored": 6,
+      "unavailable": 1
+    },
+    "context_recall": {
+      "mean": 1.0,
+      "scored": 6,
+      "unavailable": 1
+    }
+  },
+  "questions": [
+    {
+      "question": "Beş yılını dolduran çalışanların yıllık izni kaç gündür?",
+      "file": "calisan_el_kitabi.pdf",
+      "reference": "Beş yılını dolduran çalışanların yıllık izni 24 iş günüdür.",
+      "answer": "24 iş günü [1]",
+      "sufficient_evidence": true,
+      "retrieval_ms": 31,
+      "generation_ms": 8131,
+      "prompt_tokens": 561,
+      "output_tokens": 295,
+      "tokens_per_second": 72.6,
+      "metrics": {
+        "faithfulness": {
+          "value": 1.0
+        },
+        "answer_relevancy": {
+          "value": 0.792
+        },
+        "context_precision": {
+          "value": 1.0
+        },
+        "context_recall": {
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "question": "Ev ofisi kurulumu için ne kadar destek veriliyor?",
+      "file": "calisan_el_kitabi.pdf",
+      "reference": "Şirket, ev ofisi kurulumu için bir defaya mahsus 12.500 TL destek verir.",
+      "answer": "12.500 TL [1]",
+      "sufficient_evidence": true,
+      "retrieval_ms": 32,
+      "generation_ms": 11259,
+      "prompt_tokens": 560,
+      "output_tokens": 806,
+      "tokens_per_second": 73.0,
+      "metrics": {
+        "faithfulness": {
+          "value": 1.0
+        },
+        "answer_relevancy": {
+          "value": 0.769
+        },
+        "context_precision": {
+          "value": 1.0
+        },
+        "context_recall": {
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "question": "Geciken kitaplar için günlük ücret ne kadar?",
+      "file": "kampus_kutuphanesi.md",
+      "reference": "Geciken her kitap için günlük 4 TL ücret alınır.",
+      "answer": "4 TL [1]",
+      "sufficient_evidence": true,
+      "retrieval_ms": 27,
+      "generation_ms": 4040,
+      "prompt_tokens": 557,
+      "output_tokens": 286,
+      "tokens_per_second": 75.2,
+      "metrics": {
+        "faithfulness": {
+          "value": 1.0
+        },
+        "answer_relevancy": {
+          "value": 0.0
+        },
+        "context_precision": {
+          "value": 1.0
+        },
+        "context_recall": {
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "question": "How long does the Aurora X200 battery last?",
+      "file": "aurora_x200_guide.docx",
+      "reference": "The battery lasts 14 months when readings are sent every 30 minutes.",
+      "answer": "14 months [1]",
+      "sufficient_evidence": true,
+      "retrieval_ms": 53,
+      "generation_ms": 4026,
+      "prompt_tokens": 505,
+      "output_tokens": 286,
+      "tokens_per_second": 74.9,
+      "metrics": {
+        "faithfulness": {
+          "value": 1.0
+        },
+        "answer_relevancy": {
+          "value": 0.775
+        },
+        "context_precision": {
+          "value": 1.0
+        },
+        "context_recall": {
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "question": "What caused the Birchwood cooling incident?",
+      "file": "incident_report.txt",
+      "reference": "The root cause was a failed coolant pump relay in row C.",
+      "answer": "a failed coolant pump relay in row C [1]",
+      "sufficient_evidence": true,
+      "retrieval_ms": 32,
+      "generation_ms": 6367,
+      "prompt_tokens": 261,
+      "output_tokens": 479,
+      "tokens_per_second": 76.9,
+      "metrics": {
+        "faithfulness": {
+          "value": 1.0
+        },
+        "answer_relevancy": {
+          "value": 0.82
+        },
+        "context_precision": {
+          "value": 1.0
+        },
+        "context_recall": {
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "question": "How many books can undergraduate students borrow at once?",
+      "file": "kampus_kutuphanesi.md",
+      "reference": "Undergraduate students can borrow at most 6 books at the same time.",
+      "answer": "6 [1]",
+      "sufficient_evidence": true,
+      "retrieval_ms": 30,
+      "generation_ms": 4525,
+      "prompt_tokens": 314,
+      "output_tokens": 328,
+      "tokens_per_second": 75.3,
+      "metrics": {
+        "faithfulness": {
+          "value": 1.0
+        },
+        "answer_relevancy": {
+          "value": 0.0
+        },
+        "context_precision": {
+          "value": 1.0
+        },
+        "context_recall": {
+          "value": 1.0
+        }
+      }
+    },
+    {
+      "question": "How much does the Aurora X200 cost?",
+      "file": null,
+      "reference": null,
+      "answer": "Yüklenen belgelerde bu soruyu yanıtlamak için yeterli bilgi bulunamadı. / The uploaded documents do not contain enough information to answer this question.",
+      "sufficient_evidence": false,
+      "retrieval_ms": 28,
+      "generation_ms": 5140,
+      "prompt_tokens": 369,
+      "output_tokens": 385,
+      "tokens_per_second": 76.6,
+      "metrics": {
+        "faithfulness": {
+          "value": null,
+          "reason": "not applicable: unanswerable question"
+        },
+        "answer_relevancy": {
+          "value": null,
+          "reason": "not applicable: unanswerable question"
+        },
+        "context_precision": {
+          "value": null,
+          "reason": "not applicable: unanswerable question"
+        },
+        "context_recall": {
+          "value": null,
+          "reason": "not applicable: unanswerable question"
+        }
+      }
+    }
+  ]
+}
